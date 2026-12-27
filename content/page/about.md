@@ -1,30 +1,25 @@
 ---
-title: "About"
-ReadingTime: false
-showFullContent: true
-draft: false
+title: About
+headingId: about-me
+description: "How I went from taking apart the family Packard Bell to working in Linux, cloud infrastructure, data, and AI."
+url: /about/
+aliases: [/page/about/]
 ---
 
-## About Me
+I’m Jason Scalia, a New Jersey transplant in Austin, Texas. When I was a kid, I’d take apart the family Packard Bell and put it back together to see how it worked. I figured I’d grow up to write about music. The computer won.
 
-Howdy, I'm Jason! I'm a former New Jerseyan now living in Austin, Texas with my wife and 3 dogs. I started this site to begin sharing information again after a many year pause from my previous Wordpress-based site.
+## What I do {#career}
 
-It's been a joy, comparatively, building this out in Markdown with Hugo.
+At Datapipe, I went from Linux administrator to team lead. From there I went on to be a Senior Engineering Manager at Rackspace and Director of Cloud Systems at Effectual.
 
-### Career
+At [Databricks](https://www.databricks.com/), I’m a Senior Delivery Solutions Architect. I work with retail and consumer goods teams, helping them learn how to use the platform for their data and AI projects.
 
-I currently work for [Databricks](https://www.databricks.com/). Prior to that, I've most recently worked at [Effectual](https://www.effectual.com), [Rackspace](https://www.rackspace.com) and [Datapipe](https://en.wikipedia.org/wiki/Datapipe) (purchased by Rackspace).
+## Away from work {#interests}
 
-I started out as a linux administrator, before becoming an Engineering Manager at Rackspace, a Cloud Architect at Effectual, and most recently a Delivery Solutions Architect at Databricks.
+I still have a soft spot for DOS-era computers. I’m also into submarines, music, cars and racing, and wargames, both on the computer and around a table. I love to travel and occasionally add a rare book to my shelves.
 
-I'm also working on completing my B.S. in Computer Science with Western Governor's University, so I've been keeping busy!
+I missed the days when you could stumble across someone’s personal website and spend an afternoon reading about their hobbies. That’s the kind of place I want [this site](/projects/) to be.
 
-### Interests
+## Elsewhere {#social-media}
 
-Retro computing (DOS-era), traveling, submarines, racing/cars, collecting the occasional rare piece of literature, and wargaming (computer and trying out tabletop).
-
-### Social Media
-
-[LinkedIn](https://www.linkedin.com/in/jasonscalia/)  
-[GitHub](https://github.com/jasonscalia)  
-[Twitter](https://twitter.com/jason_scalia)
+You can find me on [GitHub](https://github.com/jasonscalia) and [LinkedIn](https://www.linkedin.com/in/jasonscalia/).

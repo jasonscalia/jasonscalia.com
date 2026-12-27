@@ -1,12 +1,11 @@
 ---
 title: "Math & Me: A Tale of Hate, Love, and Missed Metaphors"
 date: 2023-08-17T11:45:37-05:00
-author: = "Jason Scalia"
-authorTwitter: "jason_scalia"
-showFullContent: false
-readingTime: true
-hideComments: false
-draft: false
+author: Jason Scalia
+description: "I spent years convinced I was bad at math. Then I went back to school in my thirties and picked a degree full of it."
+tags: [education, math]
+featured: true
+illustration: math
 ---
 
 As a technologist, I got into this field because I love all things computing. So, it's strange, but somewhat rewarding to decide to specialize a bit more. I don’t think I could ever pick one thing and stick with it forever, but more of building a breadth of knowledge in a specific subject. The first step toward that being taking my AWS Machine Learning Specialty exam in the next 2 months or so.

@@ -1,0 +1,12 @@
+{{ range . }}
+<article class="entry">
+  <img src="/art/{{ .Params.illustration | default "notebook" }}.svg" width="152" height="110" alt="">
+  <div>
+    <div class="meta">{{ partial "date.html" . }}
+      {{ if .Params.featured }}<span class="featured">{{ partial "icon.html" "star" }} Featured</span>{{ end }}
+    </div>
+    <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+    <p>{{ .Description | default (.Summary | plainify | truncate 155) }}</p>
+  </div>
+</article>
+{{ end }}

@@ -1,3 +1,10 @@
-## Welcome
+---
+title: Jason is Web 1.1
+greeting: Howdy, I’m Jason.
+aliases: [/page/1/]
+description: "Jason Scalia’s personal site about computing, data and AI, old hardware, music, and the occasional submarine."
+---
 
-Join a former aspiring music journalist turned technologist as I go back to University in my 30's and share my learnings about technology, submarines, and maybe music.
+I’m a technologist in Austin, Texas, a former aspiring music journalist, and a lifelong tinkerer.
+
+I write about computing, data and AI, things I’m learning, and occasionally submarines, music, and the joys of old hardware.

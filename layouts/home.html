@@ -1,0 +1,17 @@
+{{ define "main" }}
+<section class="intro">
+  <div>
+    <h1>{{ .Params.greeting }}</h1>
+    {{ .Content }}
+    <a class="more" href="/about/">More about me {{ partial "icon.html" "arrow" }}</a>
+  </div>
+  <img src="/art/desktop.svg" alt="Pixel art of a beige computer showing a sunset over mountain peaks." width="480" height="320" fetchpriority="high">
+</section>
+<section class="writing">
+  <div class="section-head">
+    <h2>Recent writing</h2>
+    <a class="more" href="/post/">All writing {{ partial "icon.html" "arrow" }}</a>
+  </div>
+  {{ partial "articles.html" (first 4 (where site.RegularPages "Section" "post").ByDate.Reverse) }}
+</section>
+{{ end }}

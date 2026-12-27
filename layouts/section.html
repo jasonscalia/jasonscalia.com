@@ -1,0 +1,15 @@
+{{ define "main" }}
+{{ if eq .Section "post" }}
+  <div class="section-head archive"><h1>{{ .Title }}</h1><a href="/tags/" class="more">Browse tags {{ partial "icon.html" "arrow" }}</a></div>
+  {{ .Content }}
+  {{ range .RegularPages.GroupByDate "2006" }}
+  <section class="year"><h2>{{ .Key }}</h2>
+    {{ partial "articles.html" .Pages }}
+  </section>
+  {{ end }}
+{{ else }}
+  <section class="prose"><h1>{{ .Title }}</h1>
+    {{ range .RegularPages }}<p><a href="{{ .RelPermalink }}">{{ .Title }}</a></p>{{ end }}
+  </section>
+{{ end }}
+{{ end }}

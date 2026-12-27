@@ -1,0 +1,3 @@
+{{ if .Draft }}<strong>Draft</strong>{{ end }}
+<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+<span>{{ .ReadingTime }} min read</span>

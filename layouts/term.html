@@ -1,0 +1,10 @@
+{{ define "main" }}
+<section class="year">
+  <div class="section-head archive">
+    <h1>#{{ .Title | lower }}</h1>
+    <a class="more" href="/tags/">All tags {{ partial "icon.html" "arrow" }}</a>
+  </div>
+  <h2>Writing</h2>
+  {{ partial "articles.html" .RegularPages.ByDate.Reverse }}
+</section>
+{{ end }}

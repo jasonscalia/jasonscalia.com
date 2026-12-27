@@ -1,43 +1,82 @@
-# This is a basic workflow to help you get started with Actions
+---
 name: Build and Deploy Hugo Site
 
-# Controls when the action will run. Triggers the workflow on push
-# events but only for the master branch
-on:
+"on":
+  pull_request:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  build_and_deploy:
-    runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-      contents: read
+  build:
+    runs-on: ubuntu-24.04
     steps:
-      - name: Git checkout
-        uses: actions/checkout@v4
+      - &checkout
+        uses: actions/checkout@v7
         with:
-          submodules: true # Fetch Hugo themes (true OR recursive)
-          fetch-depth: 0 # Fetch all history for .GitInfo and .Lastmod
-
-      # Sets up Hugo
-      - name: Setup Hugo
-        uses: peaceiris/actions-hugo@v2
+          persist-credentials: false
+      - &hugo
+        name: Install Hugo with deploy support
+        working-directory: ${{ runner.temp }}
+        env:
+          HUGO_VERSION: "0.173.1"
+          HUGO_SHA256: >-
+            f55c3fac8920b7848c86f3a2179331c42ca2a430966cd45d1db173bf981f591e
+        run: |
+          archive="hugo_withdeploy_${HUGO_VERSION}_linux-amd64.tar.gz"
+          releases="https://github.com/gohugoio/hugo/releases/download"
+          curl -fsSL --retry 3 -o "$archive" "$releases/v$HUGO_VERSION/$archive"
+          echo "$HUGO_SHA256  $archive" | sha256sum --check
+          mkdir -p bin
+          tar -xzf "$archive" -C bin hugo
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Build and validate production pages
+        run: |
+          hugo --cleanDestinationDir --minify --panicOnWarning
+          python3 scripts/validate_site.py
+          python3 -m unittest discover -s scripts
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push'
         with:
-          hugo-version: "latest"
-          extended: true
+          name: site
+          path: public/
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 14
 
-      # Builds jasonscalia.com
-      - name: Build jasonscalia.com
-        run: hugo -D --minify
-
-      # Setup AWS Creds
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v2
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - *checkout
+      - *hugo
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: public/
+      - uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: arn:aws:iam::070676039511:role/github-deploy
           aws-region: us-east-1
-
-      # Deploys built website to S3
-      - name: Deploy to S3
-        run: hugo deploy --force --maxDeletes=-1 --invalidateCDN=true
+      - name: Preview uploads and back up affected objects
+        run: python3 scripts/guard_deploy.py prepare "$RUNNER_TEMP/rollback"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rollback-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rollback/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14
+      - name: Publish and invalidate CloudFront
+        run: python3 scripts/guard_deploy.py publish "$RUNNER_TEMP/rollback"

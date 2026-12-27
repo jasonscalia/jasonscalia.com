@@ -1,0 +1,12 @@
+{{ define "main" }}
+<article class="prose">
+  {{ $post := eq .Section "post" }}
+  {{ if $post }}<a class="more" href="/post/">{{ partial "icon.html" "back" }}All writing</a>{{ end }}
+  <h1{{ with .Params.headingId }} id="{{ . }}"{{ end }}>{{ .Title }}</h1>
+  {{ if $post }}<div class="meta">{{ partial "date.html" . }}<span>{{ site.Params.author }}</span></div>{{ end }}
+  {{ .Content }}
+  {{ with .GetTerms "tags" }}
+    <div class="tags">{{ range . }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle | lower }}</a>{{ end }}</div>
+  {{ end }}
+</article>
+{{ end }}

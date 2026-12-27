@@ -1,0 +1,10 @@
+{{ define "main" }}
+<section class="prose">
+  <h1>{{ .Title }}</h1>
+  {{ range .Data.Terms.Alphabetical }}
+    <p><a href="{{ .Page.RelPermalink }}">#{{ .Page.LinkTitle | lower }}</a> ({{ .Count }})</p>
+  {{ else }}
+    <p>Find essays and notes in the <a href="/post/">writing archive</a>.</p>
+  {{ end }}
+</section>
+{{ end }}

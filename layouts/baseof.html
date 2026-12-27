@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{- $title := cond .IsHome site.Title (printf "%s · %s" .Title site.Title) }}
+  {{- $description := .Description | default (.Summary | plainify | truncate 155) | default site.Home.Description }}
+  <title>{{ $title }}</title>
+  <meta name="description" content="{{ $description }}">
+  <meta name="author" content="{{ site.Params.author }}">
+  <meta name="color-scheme" content="light dark">
+  {{ if or .Draft (eq .Kind "404") }}<meta name="robots" content="noindex">{{ else }}<link rel="canonical" href="{{ .Permalink }}">{{ end }}
+  <meta property="og:title" content="{{ $title }}">
+  <meta property="og:description" content="{{ $description }}">
+  <meta property="og:type" content="{{ if and .IsPage (eq .Section "post") }}article{{ else }}website{{ end }}">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <link rel="icon" type="image/svg+xml" href="/art/logo.svg">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="/index.xml">
+  <link rel="preload" href="/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+  {{ with resources.Get "site.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ .RelPermalink }}">
+  {{ end }}
+  <script>
+    try {
+      const theme = localStorage.getItem("theme");
+      if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+</head>
+<body id="top">
+  <a href="#main" class="skip">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="brand" href="/"><img src="/art/logo.svg" width="38" height="38" alt="">{{ site.Title }}</a>
+    <nav aria-label="Main">
+      {{- range site.Menus.main }}
+      <a href="{{ .URL }}" {{ if $.IsMenuCurrent "main" . }}aria-current="page"{{ else if and (eq .Name "Writing") (or (eq $.Section "post") (eq $.Section "tags")) }}aria-current="location"{{ end }}>{{ .Name }}</a>
+      {{- end }}
+      <a href="/index.xml" class="rss">{{ partial "icon.html" "rss" }}RSS</a>
+    </nav>
+    <button class="theme" type="button" hidden aria-label="Dark mode" aria-pressed="false">
+      {{ partial "icon.html" "moon" }}{{ partial "icon.html" "sun" }}
+    </button>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">{{ block "main" . }}{{ end }}</main>
+  <footer class="site-footer wrap">
+    <span>© {{ now.Year }} {{ site.Params.author }}</span>
+    <div>
+      <a href="{{ site.Params.github }}">GitHub</a>
+      <a href="{{ site.Params.linkedin }}">LinkedIn</a>
+      <a href="/index.xml">RSS</a>
+    </div>
+  </footer>
+  <script>
+    const toggle = document.querySelector(".theme");
+    const root = document.documentElement;
+    const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+    function updateToggle() {
+      const dark = root.dataset.theme ? root.dataset.theme === "dark" : systemTheme.matches;
+      toggle.setAttribute("aria-pressed", String(dark));
+      toggle.title = dark ? "Switch to light mode" : "Switch to dark mode";
+    }
+    toggle.onclick = () => {
+      root.dataset.theme = toggle.getAttribute("aria-pressed") === "true" ? "light" : "dark";
+      try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+      updateToggle();
+    };
+    updateToggle();
+    systemTheme.addEventListener("change", updateToggle);
+    toggle.hidden = false;
+  </script>
+</body>
+</html>
