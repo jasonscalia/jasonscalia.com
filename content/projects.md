@@ -7,7 +7,7 @@ description: "How I build this site and a look back at my work with Ansible and 
 
 After a long break from my old WordPress blog, I wanted a place where I could write a post in a text editor and publish it with a Git push. I [considered a few options](/post/2022-12-16-a-test/) and stuck with [Hugo](https://gohugo.io/).
 
-I write in Markdown. Hugo turns those files into plain HTML, and GitHub Actions publishes the site to Amazon S3. CloudFront serves the pages. I’ve also used Terraform to describe the AWS setup.
+I write in Markdown. Hugo turns those files into plain HTML. GitHub Actions checks the links and builds the site, and Cloudflare Workers serves the static files. I previously hosted the site on Amazon S3 and CloudFront and managed the infrastructure with Terraform.
 
 ## Past work {#past-projects}
 

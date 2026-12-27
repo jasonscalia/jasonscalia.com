@@ -1,5 +1,5 @@
 ---
-name: Build and Deploy Hugo Site
+name: Build Hugo and publish to Cloudflare
 
 "on":
   pull_request:
@@ -17,12 +17,10 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - &checkout
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - &hugo
-        name: Install Hugo with deploy support
+      - name: Install Hugo
         working-directory: ${{ runner.temp }}
         env:
           HUGO_VERSION: "0.173.1"
@@ -36,18 +34,24 @@ jobs:
           mkdir -p bin
           tar -xzf "$archive" -C bin hugo
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - name: Build and validate production pages
+      - name: Run release tests
+        run: python3 -m unittest discover -s scripts
+      - name: Build and validate production assets
         run: |
-          hugo --cleanDestinationDir --minify --panicOnWarning
-          python3 scripts/validate_site.py
-          python3 -m unittest discover -s scripts
+          jq -e '
+            .name == "jasonscalia-production" and .assets.directory == "./public" and
+            .workers_dev == false and .preview_urls == false and
+            .routes == null and .route == null
+          ' wrangler.jsonc
+          python3 scripts/build_cloudflare.py
       - uses: actions/upload-artifact@v7
         if: github.event_name == 'push'
         with:
           name: site
-          path: public/
+          path: |
+            public/
+            wrangler.jsonc
           if-no-files-found: error
-          include-hidden-files: true
           overwrite: true
           retention-days: 14
 
@@ -55,28 +59,38 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      id-token: write
+    env:
+      CONFIGURED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && vars.CLOUDFLARE_ACCOUNT_ID != '' }}
     steps:
-      - *checkout
-      - *hugo
+      - name: Report skipped deployment
+        if: env.CONFIGURED != 'true'
+        run: |
+          message='Built and validated only. Production was NOT deployed. Set the CLOUDFLARE_API_TOKEN secret and CLOUDFLARE_ACCOUNT_ID variable to enable publishing.'
+          echo "::warning::$message"
+          echo "**$message**" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/download-artifact@v8
+        if: env.CONFIGURED == 'true'
         with:
           name: site
-          path: public/
-      - uses: aws-actions/configure-aws-credentials@v6.3.3
+      - uses: actions/setup-node@v6
+        if: env.CONFIGURED == 'true'
         with:
-          role-to-assume: arn:aws:iam::070676039511:role/github-deploy
-          aws-region: us-east-1
-      - name: Preview uploads and back up affected objects
-        run: python3 scripts/guard_deploy.py prepare "$RUNNER_TEMP/rollback"
-      - uses: actions/upload-artifact@v7
-        with:
-          name: rollback-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/rollback/
-          if-no-files-found: error
-          include-hidden-files: true
-          retention-days: 14
-      - name: Publish and invalidate CloudFront
-        run: python3 scripts/guard_deploy.py publish "$RUNNER_TEMP/rollback"
+          node-version: "24"
+          package-manager-cache: false
+      - name: Check release and install Wrangler
+        if: env.CONFIGURED == 'true'
+        run: |
+          test -s wrangler.jsonc
+          test -s public/index.html
+          test -s public/_headers
+          test -s public/_redirects
+          npm install --prefix "$RUNNER_TEMP/cloudflare" --no-save --no-package-lock --no-fund --no-audit wrangler@4.177.0
+          "$RUNNER_TEMP/cloudflare/node_modules/.bin/wrangler" deploy --config wrangler.jsonc --dry-run
+      - name: Publish production Worker
+        if: env.CONFIGURED == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          "$RUNNER_TEMP/cloudflare/node_modules/.bin/wrangler" deploy --config wrangler.jsonc
+          echo 'Published **jasonscalia-production** to Cloudflare.' >> "$GITHUB_STEP_SUMMARY"

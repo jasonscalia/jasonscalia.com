@@ -1,0 +1,10 @@
+/docs/* /documents/:splat 301
+/page/about/ /about/ 301
+/posts/ /post/ 301
+/page/1/ / 301
+/page/page/1/ /page/ 301
+/post/page/1/ /post/ 301
+/tags/education/page/1/ /tags/education/ 301
+/tags/intro/page/1/ /tags/intro/ 301
+/tags/progress/page/1/ /tags/progress/ 301
+/tags/update/page/1/ /tags/update/ 301

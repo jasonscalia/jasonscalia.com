@@ -1,0 +1,4 @@
+/docs/* /documents/:splat 301
+/page/about/ /about/ 301
+/posts/ /post/ 301
+/page/1/ / 301

@@ -29,11 +29,19 @@ class Page(HTMLParser):
         self.links = []
         self.ids = set()
         self.redirect = None
+        self.canonicals = []
+        self.noindex = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if "id" in attrs:
             self.ids.add(attrs["id"])
+        if tag == "link" and "canonical" in (attrs.get("rel") or "").lower().split():
+            self.canonicals.append(attrs.get("href"))
+        if tag == "meta" and (attrs.get("name") or "").lower() in {"robots", "googlebot", "bingbot"}:
+            directives = re.split(r"[,\s]+", (attrs.get("content") or "").lower())
+            if "noindex" in directives or "none" in directives:
+                self.noindex = True
         for name in ("href", "src", "poster"):
             if attrs.get(name):
                 self.links.append(attrs[name])
@@ -105,6 +113,7 @@ def validate(root):
     if errors:
         raise SystemExit("\n".join(errors))
     print(f"Validated {len(pages)} pages and {len(links)} references in {root}.")
+    return pages
 
 
 if __name__ == "__main__":
