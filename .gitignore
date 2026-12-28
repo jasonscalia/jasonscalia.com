@@ -5,3 +5,13 @@
 /resources/_gen/
 __pycache__/
 /.wrangler/
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.tfstate
+*.tfstate.*
+.aws/
+.reconcile/

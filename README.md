@@ -40,17 +40,15 @@ The Worker serves static assets for the exact routes `jasonscalia.com/*` and `ww
 
 When moving hosting again, restore a working destination for both web records before removing routes. Keep mail records DNS-only. Cloudflare Registrar and DNS administration are independent of content publication.
 
-## Publish with GitHub Actions
+## GitHub Actions
 
-Pull requests run tests and build checks only. Each push to `main` saves the validated `public/` directory and root `wrangler.jsonc` as the `site` artifact for 14 days. The publishing job uses that exact artifact. Keep the root configuration valid JSON so CI can check the Worker name, asset directory and disabled preview URLs. Worker routes and DNS are managed separately.
+Pull requests run tests and build checks. Each push to `main` also saves the validated `public/` directory and root `wrangler.jsonc` as the `site` artifact for 14 days. Keep the configuration valid JSON so CI can verify the Worker name, asset directory and disabled preview URLs.
 
-Enable automatic publishing only when the production Worker is ready for updates. In GitHub Actions settings, set the repository variable `CLOUDFLARE_ACCOUNT_ID` to the production account ID and the secret `CLOUDFLARE_API_TOKEN` to a token scoped to deploy Workers in that account. Keep the token out of Git. The workflow runs a Wrangler dry run before passing the token to the publish step.
-
-If either setting is missing, the run warns that production was skipped. A successful build alone does not mean the live site changed. Check the run summary for the deployment result. The workflow no longer updates S3 or CloudFront.
+GitHub Actions only builds the release. It needs read access to the source and no cloud credentials. Keep production publishing credentials outside GitHub. The artifact is public, so only publishable site files and the public Worker configuration belong in it. Manage Worker routes, DNS and registrar settings separately.
 
 ## Publish manually and verify
 
-Use a clean checkout of the intended release and a Wrangler login for the production account. Set `CLOUDFLARE_ACCOUNT_ID` in your shell. Avoid overlapping a manual release with an Actions deployment. Run the production tests and build above, then inspect the dry run.
+Use a clean checkout of the intended release and a Wrangler login for the production account. Set `CLOUDFLARE_ACCOUNT_ID` in your shell. Avoid overlapping releases. Run the production tests and build above, then inspect the dry run.
 
 ```sh
 npm exec --yes --package=wrangler@4.177.0 -- wrangler deploy --config wrangler.jsonc --dry-run
