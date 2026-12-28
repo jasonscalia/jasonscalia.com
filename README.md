@@ -46,6 +46,14 @@ Pull requests run tests and build checks. Each push to `main` also saves the val
 
 GitHub Actions only builds the release. It needs read access to the source and no cloud credentials. Keep production publishing credentials outside GitHub. The artifact is public, so only publishable site files and the public Worker configuration belong in it. Manage Worker routes, DNS and registrar settings separately.
 
+## Automatic publishing
+
+[Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) watches `main` in this repository and publishes `jasonscalia-production`. It runs independently of GitHub Actions, so check the Cloudflare build and active Worker version to confirm publication. Preview builds are disabled. Keep the separate staging Worker on its own manual workflow.
+
+Use the repository root and set `HUGO_VERSION=0.173.1` in the Cloudflare build environment. The build checks the Hugo version, runs the unit tests, and executes `python3 scripts/build_cloudflare.py`. The deploy command is `npx --yes wrangler@4.177.0 deploy --config wrangler.jsonc`. When upgrading Hugo, update the version and checksum in GitHub Actions and the version setting and check in Cloudflare together.
+
+Cloudflare holds the publishing credential. Keep it limited to Workers Editor. Do not add a Cloudflare API token to this repository or GitHub Actions. Review changes to build scripts with the same care as changes to the deployment commands.
+
 ## Publish manually and verify
 
 Use a clean checkout of the intended release and a Wrangler login for the production account. Set `CLOUDFLARE_ACCOUNT_ID` in your shell. Avoid overlapping releases. Run the production tests and build above, then inspect the dry run.
