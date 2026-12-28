@@ -2,13 +2,13 @@
 
 [Open the public preview](https://jasonscalia-staging.jscalia.workers.dev/). The staging Worker requests that search engines skip indexing. Anyone with the URL can read it. Keep drafts and sensitive material out of the build.
 
-Run from the root of the content repository with Hugo, Python and npm installed.
+Run from the repository root with Hugo, Python and npm installed.
 
 ```sh
 python3 staging/cloudflare/preview.py
 ```
 
-This builds and validates a fresh site in a temporary directory and runs a Wrangler dry run. Production canonical URLs and RSS identifiers stay intact. Legacy page redirects stay on the preview host. The documents rule preserves the path suffix, but files stored only in S3 are absent from this preview.
+This builds and validates a fresh site in a temporary directory and runs a Wrangler dry run. Production canonical URLs and RSS identifiers stay intact. Legacy page redirects stay on the preview host. The `/docs/` redirect preserves the path suffix. Only files included in the build are available.
 
 To update the public preview, use a Wrangler login for the staging account, set `CLOUDFLARE_ACCOUNT_ID` in the shell and run the following command.
 

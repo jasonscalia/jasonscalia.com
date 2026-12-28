@@ -27,34 +27,3 @@ enableRobotsTXT = true
 
 [markup.highlight]
   style = "monokai"
-
-[deployment]
-  order = ['^fonts/', '^art/', '\.css$', '\.html$']
-  maxDeletes = 0
-
-[[deployment.targets]]
-  name = "awss3"
-  URL = "s3://jasonscalia.com?region=us-east-1"
-  cloudFrontDistributionID = "E2F4WCF747U0MQ"
-
-[[deployment.matchers]]
-  pattern = '\.[a-f0-9]{64}\.css$'
-  cacheControl = "public, max-age=31536000, immutable"
-  gzip = true
-[[deployment.matchers]]
-  pattern = '^sitemap\.xml$'
-  contentType = "application/xml"
-  cacheControl = "public, max-age=0, must-revalidate"
-  gzip = true
-[[deployment.matchers]]
-  pattern = '\.(html|xml|txt)$'
-  cacheControl = "public, max-age=0, must-revalidate"
-  gzip = true
-[[deployment.matchers]]
-  pattern = '\.svg$'
-  contentType = "image/svg+xml"
-  cacheControl = "public, max-age=86400"
-  gzip = true
-[[deployment.matchers]]
-  pattern = '\.(woff2|png|ico)$'
-  cacheControl = "public, max-age=604800"

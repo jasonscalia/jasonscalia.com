@@ -4,6 +4,8 @@
 
 ## Preview and write
 
+This repository and its build artifacts are public. A Hugo draft stays out of the published site, but the source is visible once pushed. Keep private documents, photos and drafts outside this checkout.
+
 Use [Hugo 0.173.1](https://github.com/gohugoio/hugo/releases/tag/v0.173.1) and Python 3.10 or newer. The site builds without downloading themes or running npm. Publishing to Cloudflare uses Node.js 24 and Wrangler 4.177.0.
 
 ```sh
@@ -68,6 +70,6 @@ Check that the root config targets `jasonscalia-production` with `./public` as t
 npm exec --yes --package=wrangler@4.177.0 -- wrangler deploy --config wrangler.jsonc
 ```
 
-Check HTTPS on both the apex and `www`, HTTP redirection, [a deep article link](https://jasonscalia.com/post/2023-08-17-math-and-me/), the `/page/about/` redirect and the [RSS feed](https://jasonscalia.com/index.xml). Confirm normal pages allow indexing, missing URLs return HTTP 404 and drafts stay private.
+Check HTTPS on both the apex and `www`, HTTP redirection, [a deep article link](https://jasonscalia.com/post/2023-08-17-math-and-me/), the `/page/about/` redirect and the [RSS feed](https://jasonscalia.com/index.xml). Confirm normal pages allow indexing, missing URLs return HTTP 404 and draft pages are excluded from the site.
 
-If the release fails these checks, restore the previous known-good Worker version in Cloudflare and repeat the checks. Revert the corresponding source change before the next deployment. During migration, retain the previous host until the production routes and content have been verified.
+If the release fails these checks, restore the previous known-good Worker version in Cloudflare and repeat the checks. Revert the corresponding source change before the next deployment.

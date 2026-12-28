@@ -46,6 +46,19 @@ class CloudflareTests(unittest.TestCase):
     def test_valid_site_with_unindexed_404(self):
         validate_cloudflare(self.root)
 
+    def test_missing_legacy_redirect_is_rejected(self):
+        rules = (self.root / "_redirects").read_text(encoding="utf-8")
+        missing = "/post/page/1/ /post/ 301\n"
+        self.assertIn(missing, rules)
+        self.write("_redirects", rules.replace(missing, ""))
+        with self.assertRaisesRegex(SystemExit, "permanent redirects"):
+            validate_cloudflare(self.root)
+
+    def test_symlink_with_allowed_extension_is_rejected(self):
+        (self.root / "download.pdf").symlink_to(self.root / "index.html")
+        with self.assertRaisesRegex(SystemExit, "symlink"):
+            validate_cloudflare(self.root)
+
     def test_staging_rules_and_metadata_are_rejected(self):
         for name, text, error in (
             ("_headers", "/*\n  X-Robots-Tag: noindex, nofollow\n", "X-Robots-Tag"),
